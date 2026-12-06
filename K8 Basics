@@ -1,0 +1,10 @@
+Kubernetes Main Components
+- API Server
+- ETCD (key Value Store)
+- Scheduler
+- Controller
+- kubelet
+- container runtime
+
+Master and Worker Nodes
+rkt and crio-t
