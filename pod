@@ -1,0 +1,293 @@
+1.How many pods exist in the default namespace?
+Count only the pods in the current (default) namespace. Do not use the -A / --all-namespaces flag
+-> 0
+
+2.Create a new pod named nginx using the nginx image.
+You can use kubectl run or a pod-definition YAML file. The pod name must be nginx.
+controlplane ~ ➜  k run nginx --image=nginx
+pod/nginx created
+
+3.How many pods are created now?
+Note: We have created a few more pods. So please check again in the current(default) namespace.
+controlplane ~ ➜  k get pods
+NAME            READY   STATUS    RESTARTS   AGE
+newpods-fctfn   1/1     Running   0          5m22s
+newpods-gvlvb   1/1     Running   0          5m22s
+newpods-qtxpk   1/1     Running   0          5m22s
+nginx           1/1     Running   0          62s
+
+->4
+
+4.Which image is specified for the pods whose names begin with the newpods- prefix?
+
+You must look at one of the new pods in detail to figure this out.
+
+controlplane ~ ➜  k describe pod newpods-fctfn
+Name:             newpods-fctfn
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.154.35
+Start Time:       Tue, 22 Dec 2026 15:39:20 +0000
+Labels:           tier=busybox
+Annotations:      <none>
+Status:           Running
+IP:               10.22.0.12
+IPs:
+  IP:           10.22.0.12
+Controlled By:  ReplicaSet/newpods
+Containers:
+  busybox:
+    Container ID:  containerd://7e2c45e541b3ce3f2e82accd2472520cec1de7f8ad53ee3e16debac0c97ac316
+    Image:         busybox
+    Image ID:      docker.io/library/busybox@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sleep
+      1000
+    State:          Running
+      Started:      Tue, 22 Dec 2026 15:39:21 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-m8bx7 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-m8bx7:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  7m17s  default-scheduler  Successfully assigned default/newpods-fctfn to controlplane
+  Normal  Pulling    7m17s  kubelet            spec.containers{busybox}: Pulling image "busybox"
+  Normal  Pulled     7m17s  kubelet            spec.containers{busybox}: Successfully pulled image "busybox" in 491ms (491ms including waiting). Image size: 2236246 bytes.
+  Normal  Created    7m17s  kubelet            spec.containers{busybox}: Container created
+  Normal  Started    7m17s  kubelet            spec.containers{busybox}: Container started
+
+  -> busybox
+
+  5)Which nodes are these pods placed on?
+
+You must look at all the pods in detail to figure this out.
+
+controlplane ~ ➜  k get pods -owide
+NAME            READY   STATUS    RESTARTS   AGE    IP           NODE           NOMINATED NODE   READINESS GATES
+newpods-fctfn   1/1     Running   0          6m5s   10.22.0.12   controlplane   <none>           <none>
+newpods-gvlvb   1/1     Running   0          6m5s   10.22.0.10   controlplane   <none>           <none>
+newpods-qtxpk   1/1     Running   0          6m5s   10.22.0.11   controlplane   <none>           <none>
+nginx           1/1     Running   0          105s   10.22.0.13   controlplane   <none>           <none>
+
+->Controlplane
+
+6)We just created a new pod named webapp. How many containers are part of the webapp pod?
+
+Note: Ignore the state of the pod for now.
+
+controlplane ~ ➜  k describe pod webapp
+Name:             webapp
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.154.35
+Start Time:       Tue, 22 Dec 2026 15:58:30 +0000
+Labels:           <none>
+Annotations:      <none>
+Status:           Pending
+IP:               10.22.0.14
+IPs:
+  IP:  10.22.0.14
+Containers:
+  nginx:
+    Container ID:   containerd://ae471786dbe37831b8e9403d2911f7d90149dc0dad4e7fc5b323585c263d086e
+    Image:          nginx
+    Image ID:       docker.io/library/nginx@sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Tue, 22 Dec 2026 15:58:31 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4zpxd (ro)
+  agentx:
+    Container ID:   
+    Image:          agentx
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4zpxd (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-4zpxd:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  74s                default-scheduler  Successfully assigned default/webapp to controlplane
+  Normal   Pulling    74s                kubelet            spec.containers{nginx}: Pulling image "nginx"
+  Normal   Pulled     73s                kubelet            spec.containers{nginx}: Successfully pulled image "nginx" in 444ms (444ms including waiting). Image size: 64056696 bytes.
+  Normal   Created    73s                kubelet            spec.containers{nginx}: Container created
+  Normal   Started    73s                kubelet            spec.containers{nginx}: Container started
+  Normal   Pulling    33s (x3 over 73s)  kubelet            spec.containers{agentx}: Pulling image "agentx"
+  Warning  Failed     32s (x3 over 72s)  kubelet            spec.containers{agentx}: Failed to pull image "agentx": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/agentx:latest": failed to resolve image: docker.io/library/agentx:latest: not found
+  Warning  Failed     32s (x3 over 72s)  kubelet            spec.containers{agentx}: Error: ErrImagePull
+  Normal   BackOff    8s (x4 over 72s)   kubelet            spec.containers{agentx}: Back-off pulling image "agentx"
+  Warning  Failed     8s (x4 over 72s)   kubelet            spec.containers{agentx}: Error: ImagePullBackOff
+
+->2
+
+7.What images are used in the new webapp pod?
+You must look at all the pod's containers in detail to figure this out.
+nginx and agentx
+
+8.What is the state of the container agentx in the pod webapp?
+Wait for it to finish the ContainerCreating state
+  agentx:
+    Container ID:   
+    Image:          agentx
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4zpxd (ro)
+Conditions:
+->error or  waiting 
+
+9.Why do you think the container agentx in pod webapp is in error?
+
+Inspect the events of the pod to determine the reason for the container's failure to start.
+-> image cannot be pulled
+
+10.What does the READY column in the output of the kubectl get pods command indicate?
+->ready containers pulled
+
+11)Delete the webapp Pod.
+Once deleted, wait for the pod to fully terminate.
+->controlplane ~ ➜  k delete pod webapp
+pod "webapp" deleted from default namespace
+
+12)Create a new pod with the name redis and the image redis123 using a pod-definition YAML file.
+Create your own pod-definition YAML file, for example /root/redis-definition.yaml. The file /root/sample.yaml is only a reference template. Use spaces, not tabs, for YAML indentation.
+The image name redis123 is intentionally wrong, so the pod will show ErrImagePull / ImagePullBackOff. This is expected. Keep redis123 for now; you will fix the image in the next task.
+->
+controlplane ~ ➜  kubectl run redis --image=redis123 dry-run=client -o yaml > redis.yaml
+
+controlplane ~ ➜  ls
+redis.yaml   sample.yaml
+
+controlplane ~ ➜  cat redis.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2026-12-22T17:06:58Z"
+  generation: 1
+  labels:
+    run: redis
+  name: redis
+  namespace: default
+  resourceVersion: "1632"
+  uid: a9095b03-0550-41e9-8c63-0a5cc0c15d33
+spec:
+  containers:
+  - args:
+    - dry-run=client
+    image: redis123
+    imagePullPolicy: Always
+    name: redis
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-wgdms
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-wgdms
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  phase: Pending
+  qosClass: BestEffort
+
+controlplane ~ ➜  kubectl create -f  redis.yaml
+Error from server (AlreadyExists): error when creating "redis.yaml": pods "redis" already exists
+
+13.Now change the image on this pod to redis.
+Once done, the pod should be in a Running state.
+change immage name from redis123 to redis
