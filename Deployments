@@ -1,0 +1,160 @@
+1.How many PODs exist on the system?
+In the current(default) namespace.
+->0
+
+2.How many ReplicaSets exist on the system?
+In the current(default) namespace.
+->0
+
+3.How many Deployments exist on the system?
+In the current(default) namespace.
+->0
+
+4.How many Deployments exist on the system now?
+In the current (default) namespace. We just created a Deployment — wait a few seconds for it to register, then check with kubectl get deployment -n default.
+controlplane ~ ➜  kubectl get deployments -n default
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+frontend-deployment   0/4     4            0           83s
+->1
+
+5.How many ReplicaSets exist on the system now?
+In the current (default) namespace.
+controlplane ~ ➜  kubectl get rs
+NAME                             DESIRED   CURRENT   READY   AGE
+frontend-deployment-869c946df8   4         4         0       2m9s
+
+->1
+
+6.How many PODs exist on the system now?
+In the current (default) namespace.
+controlplane ~ ➜  kubectl get pods
+NAME                                   READY   STATUS             RESTARTS   AGE
+frontend-deployment-869c946df8-5flf7   0/1     ImagePullBackOff   0          4m37s
+frontend-deployment-869c946df8-gmwxb   0/1     ImagePullBackOff   0          4m37s
+frontend-deployment-869c946df8-q552g   0/1     ImagePullBackOff   0          4m37s
+frontend-deployment-869c946df8-x5h2n   0/1     ImagePullBackOff   0          4m37s
+
+->4
+
+7.Out of all the existing PODs, how many are ready?
+In the current (default) namespace. A Pod is ready when all of its containers are ready, for example 1/1 in the READY column.
+->0
+
+8.What is the image used to create the pods in the new deployment?
+
+controlplane ~ ➜  kubectl describe pod frontend-deployment-869c946df8-5flf7
+Name:             frontend-deployment-869c946df8-5flf7
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.83.187
+Start Time:       Tue, 29 Dec 2026 07:53:43 +0000
+Labels:           name=busybox-pod
+                  pod-template-hash=869c946df8
+Annotations:      <none>
+Status:           Pending
+IP:               10.22.0.10
+IPs:
+  IP:           10.22.0.10
+Controlled By:  ReplicaSet/frontend-deployment-869c946df8
+Containers:
+  busybox-container:
+    Container ID:  
+    Image:         busybox888
+    Image ID:      
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      echo Hello Kubernetes! && sleep 3600
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6cxhx (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-6cxhx:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                    From               Message
+  ----     ------     ----                   ----               -------
+  Normal   Scheduled  6m52s                  default-scheduler  Successfully assigned default/frontend-deployment-869c946df8-5flf7 to controlplane
+  Normal   Pulling    3m54s (x5 over 6m52s)  kubelet            spec.containers{busybox-container}: Pulling image "busybox888"
+  Warning  Failed     3m53s (x5 over 6m51s)  kubelet            spec.containers{busybox-container}: Failed to pull image "busybox888": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/busybox888:latest": failed to resolve image: docker.io/library/busybox888:latest: not found
+  Warning  Failed     3m53s (x5 over 6m51s)  kubelet            spec.containers{busybox-container}: Error: ErrImagePull
+  Warning  Failed     107s (x20 over 6m51s)  kubelet            spec.containers{busybox-container}: Error: ImagePullBackOff
+  Normal   BackOff    93s (x21 over 6m51s)   kubelet            spec.containers{busybox-container}: Back-off pulling image "busybox888"
+
+controlplane ~ ➜  kubectl get pods -owide
+NAME                                   READY   STATUS             RESTARTS   AGE    IP           NODE           NOMINATED NODE   READINESS GATES
+frontend-deployment-869c946df8-5flf7   0/1     ImagePullBackOff   0          7m1s   10.22.0.10   controlplane   <none>           <none>
+frontend-deployment-869c946df8-gmwxb   0/1     ImagePullBackOff   0          7m1s   10.22.0.11   controlplane   <none>           <none>
+frontend-deployment-869c946df8-q552g   0/1     ImagePullBackOff   0          7m1s   10.22.0.13   controlplane   <none>           <none>
+frontend-deployment-869c946df8-x5h2n   0/1     ImagePullBackOff   0          7m1s   10.22.0.12   controlplane   <none>           <none>
+
+->busybox888
+
+9.Why do you think the deployment is not ready?
+-> The image busybox888 is not present
+
+10)Create a new Deployment using the deployment-definition-1.yaml file located at /root/.
+There is an issue with the file, so try to fix it first. After fixing, apply it with:
+kubectl apply -f /root/deployment-definition-1.yaml -n default
+controlplane ~ ➜  cat /root/deployment-definition-1.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      name: busybox-pod
+  template:
+    metadata:
+      labels:
+        name: busybox-pod
+    spec:
+      containers:
+      - name: busybox-container
+        image: busybox
+        command:
+        - sh
+        - "-c"
+        - echo Hello Kubernetes! && sleep 3600
+
+
+controlplane ~ ➜  kubectl apply -f /root/deployment-definition-1.yaml -n default
+deployment.apps/deployment-1 created
+
+11)Create a new Deployment with the below attributes using your own deployment definition file, then apply it with kubectl apply -f <your-file>.yaml.
+
+
+Deployment Name: httpd-frontend (this is the metadata.name of the Deployment — the container, labels and selector names are up to you).
+Namespace: default (omit the namespace field or set it to default).
+Replicas: 3.
+Image: httpd:2.4-alpine.
+
+Any file name is accepted; the check inspects the cluster, not your file.
+
+->controlplane ~ ➜  kubectl create deployment httpd-frontend --image=httpd:2.4-alpine --replicas=3
+deployment.apps/httpd-frontend created
