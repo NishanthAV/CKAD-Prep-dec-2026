@@ -1,0 +1,275 @@
+1.How many PODs exist on the system?
+In the current(default) namespace.
+-> 0
+
+2.How many ReplicaSets exist on the system?
+In the current(default) namespace
+->0
+
+3.How about now? How many ReplicaSets do you see?
+We just made a few changes!
+controlplane ~ ➜  kubectl get pods -owide
+NAME                    READY   STATUS             RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+new-replica-set-6m266   0/1     ErrImagePull       0          44s   10.22.0.10   controlplane   <none>           <none>
+new-replica-set-6s6v4   0/1     ImagePullBackOff   0          44s   10.22.0.11   controlplane   <none>           <none>
+new-replica-set-g5gtq   0/1     ErrImagePull       0          44s   10.22.0.12   controlplane   <none>           <none>
+new-replica-set-xk6vx   0/1     ImagePullBackOff   0          44s   10.22.0.13   controlplane   <none>           <none>
+
+controlplane ~ ➜  kubectl get replicaset -owide
+NAME              DESIRED   CURRENT   READY   AGE    CONTAINERS          IMAGES       SELECTOR
+new-replica-set   4         4         0       2m7s   busybox-container   busybox777   name=busybox-pod
+
+->1
+
+4.How many PODs are DESIRED in the new-replica-set?
+->4
+
+5.What is the image used to create the pods in the new-replica-set?
+controlplane ~ ✖ kubectl describe pod new-replica-set-6m266
+Name:             new-replica-set-6m266
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.127.208
+Start Time:       Tue, 29 Dec 2026 06:20:31 +0000
+Labels:           name=busybox-pod
+Annotations:      <none>
+Status:           Pending
+IP:               10.22.0.10
+IPs:
+  IP:           10.22.0.10
+Controlled By:  ReplicaSet/new-replica-set
+Containers:
+  busybox-container:
+    Container ID:  
+    Image:         busybox777
+    Image ID:      
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      echo Hello Kubernetes! && sleep 3600
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-fltg6 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-fltg6:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  3m50s                default-scheduler  Successfully assigned default/new-replica-set-6m266 to controlplane
+  Normal   Pulling    52s (x5 over 3m49s)  kubelet            spec.containers{busybox-container}: Pulling image "busybox777"
+  Warning  Failed     51s (x5 over 3m48s)  kubelet            spec.containers{busybox-container}: Failed to pull image "busybox777": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/busybox777:latest": failed to resolve image: docker.io/library/busybox777:latest: not found
+  Warning  Failed     51s (x5 over 3m48s)  kubelet            spec.containers{busybox-container}: Error: ErrImagePull
+  Normal   BackOff    2s (x14 over 3m47s)  kubelet            spec.containers{busybox-container}: Back-off pulling image "busybox777"
+  Warning  Failed     2s (x14 over 3m47s)  kubelet            spec.containers{busybox-container}: Error: ImagePullBackOff
+
+->busybox777
+
+6.How many PODs are READY in the new-replica-set?
+controlplane ~ ➜  kubectl get pods -owide
+NAME                    READY   STATUS             RESTARTS   AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+new-replica-set-6m266   0/1     ImagePullBackOff   0          5m46s   10.22.0.10   controlplane   <none>           <none>
+new-replica-set-6s6v4   0/1     ErrImagePull       0          5m46s   10.22.0.11   controlplane   <none>           <none>
+new-replica-set-g5gtq   0/1     ImagePullBackOff   0          5m46s   10.22.0.12   controlplane   <none>           <none>
+new-replica-set-xk6vx   0/1     ImagePullBackOff   0          5m46s   10.22.0.13   controlplane   <none>           <none>
+
+-> 0
+
+7.Why do you think the PODs are not ready?
+-> the image busybox777 doesnt exist
+
+8.Now, delete one of the four PODs directly using kubectl delete command.
+Important: Delete only a pod, NOT the ReplicaSet itself. Run kubectl get pods to list pod names, then delete one by name.
+Delete one pod of new-replica-set (without deleting the ReplicaSet)
+
+->controlplane ~ ➜  kubectl delete pod new-replica-set-6m266
+pod "new-replica-set-6m266" deleted from default namespace
+
+controlplane ~ ➜  kubectl get pods -owide
+NAME                    READY   STATUS             RESTARTS   AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+new-replica-set-4fk45   0/1     ErrImagePull       0          4s      10.22.0.14   controlplane   <none>           <none>
+new-replica-set-6s6v4   0/1     ImagePullBackOff   0          9m19s   10.22.0.11   controlplane   <none>           <none>
+new-replica-set-g5gtq   0/1     ImagePullBackOff   0          9m19s   10.22.0.12   controlplane   <none>           <none>
+new-replica-set-xk6vx   0/1     ImagePullBackOff   0          9m19s   10.22.0.13   controlplane   <none>           <none>
+
+9.How many PODs exist now?
+
+controlplane ~ ➜  kubectl get pods -owide
+NAME                    READY   STATUS             RESTARTS   AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+new-replica-set-4fk45   0/1     ErrImagePull       0          35s     10.22.0.14   controlplane   <none>           <none>
+new-replica-set-6s6v4   0/1     ImagePullBackOff   0          9m50s   10.22.0.11   controlplane   <none>           <none>
+new-replica-set-g5gtq   0/1     ImagePullBackOff   0          9m50s   10.22.0.12   controlplane   <none>           <none>
+new-replica-set-xk6vx   0/1     ImagePullBackOff   0          9m50s   10.22.0.13   controlplane   <none>           <none>
+
+->4
+
+10.Why are there still 4 PODs, even after you deleted one?
+-> Replicasset ensures ensured the desired number of pods always run
+
+11.Create a ReplicaSet using the replicaset-definition-1.yaml file located at /root/.
+There is an intentional issue with the file. Fix the file first, then create the ReplicaSet from it using kubectl apply -f.
+Name: replicaset-1
+
+->controlplane ~ ➜  cat /root/replicaset-definition-1.yaml 
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset-1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        tier: frontend
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+->controlplane ~ ➜  kubectl get replicasets -owide
+NAME              DESIRED   CURRENT   READY   AGE   CONTAINERS          IMAGES       SELECTOR
+new-replica-set   4         4         0       47m   busybox-container   busybox777   name=busybox-pod
+replicaset-1      2         2         2       57s   nginx               nginx        tier=frontend
+
+12.Fix the issue in the replicaset-definition-2.yaml file and create a ReplicaSet using it.
+
+
+This file is located at /root/. The labels in spec.selector.matchLabels must match the labels in spec.template.metadata.labels.
+
+controlplane ~ ➜  vi /root/replicaset-definition-2.yaml 
+
+controlplane ~ ➜  cat /root/replicaset-definition-2.yaml 
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset-2
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      tier: nginx
+  template:
+    metadata:
+      labels:
+        tier: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+
+
+controlplane ~ ➜  kubectl get replicasets -owide
+NAME              DESIRED   CURRENT   READY   AGE     CONTAINERS          IMAGES       SELECTOR
+new-replica-set   4         4         0       49m     busybox-container   busybox777   name=busybox-pod
+replicaset-1      2         2         2       2m57s   nginx               nginx        tier=frontend
+
+controlplane ~ ➜  kubectl apply -f /root/replicaset-definition-2.yaml
+replicaset.apps/replicaset-2 created
+
+controlplane ~ ➜  kubectl get replicasets -owide
+NAME              DESIRED   CURRENT   READY   AGE     CONTAINERS          IMAGES       SELECTOR
+new-replica-set   4         4         0       49m     busybox-container   busybox777   name=busybox-pod
+replicaset-1      2         2         2       3m14s   nginx               nginx        tier=frontend
+replicaset-2      2         2         2       4s      nginx               nginx        tier=nginx
+
+controlplane ~ ➜  kubectl apply -f /root/replicaset-definition-1.yaml
+replicaset.apps/replicaset-1 created
+
+13.Delete the two newly created ReplicaSets - replicaset-1 and replicaset-2
+controlplane ~ ➜  kubectl get replicasets -owide
+NAME              DESIRED   CURRENT   READY   AGE     CONTAINERS          IMAGES       SELECTOR
+new-replica-set   4         4         0       49m     busybox-container   busybox777   name=busybox-pod
+replicaset-1      2         2         2       3m14s   nginx               nginx        tier=frontend
+replicaset-2      2         2         2       4s      nginx               nginx        tier=nginx
+
+controlplane ~ ➜  kubectl delete replicasets replicaset-1 replicaset-2 
+replicaset.apps "replicaset-1" deleted from default namespace
+replicaset.apps "replicaset-2" deleted from default namespace
+
+controlplane ~ ➜  kubectl get replicasets -owide
+NAME              DESIRED   CURRENT   READY   AGE   CONTAINERS          IMAGES       SELECTOR
+new-replica-set   4         4         0       51m   busybox-container   busybox777   name=busybox-pod
+
+14.Fix the original replica set new-replica-set to use the correct image: busybox.
+The ReplicaSet currently uses the non-existent image busybox777. Change the image to busybox and keep the rest of the spec (including the container name and command) unchanged.
+Either update the existing ReplicaSet and then delete all PODs so new ones with the correct image are created, or delete and recreate the ReplicaSet using the file /root/new-replica-set.yaml, which is saved there for your convenience (fix the image in it first).
+controlplane ~ ➜  kubectl edit rs new-replica-set 
+replicaset.apps/new-replica-set edited
+
+controlplane ~ ➜  kubectl describe rs new-replica-set 
+Name:         new-replica-set
+Namespace:    default
+Selector:     name=busybox-pod
+Labels:       <none>
+Annotations:  <none>
+Replicas:     4 current / 4 desired
+Pods Status:  0 Running / 4 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:  name=busybox-pod
+  Containers:
+   busybox-container:
+    Image:      busybox
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      sh
+      -c
+      echo Hello Kubernetes! && sleep 3600
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Events:
+  Type    Reason            Age   From                   Message
+  ----    ------            ----  ----                   -------
+  Normal  SuccessfulCreate  55m   replicaset-controller  Created pod: new-replica-set-6s6v4
+  Normal  SuccessfulCreate  55m   replicaset-controller  Created pod: new-replica-set-6m266
+  Normal  SuccessfulCreate  55m   replicaset-controller  Created pod: new-replica-set-g5gtq
+  Normal  SuccessfulCreate  55m   replicaset-controller  Created pod: new-replica-set-xk6vx
+  Normal  SuccessfulCreate  45m   replicaset-controller  Created pod: new-replica-set-4fk45
+
+controlplane ~ ➜  kubectl set image rs new-replica-set busybox-container=busybox
+replicaset.apps/new-replica-set image updated
+
+controlplane ~ ➜  kubectl delete pods --all
+pod "new-replica-set-hr6jp" deleted from default namespace
+pod "new-replica-set-sh7ps" deleted from default namespace
+pod "new-replica-set-v287q" deleted from default namespace
+pod "new-replica-set-zwvzx" deleted from default namespace
+
+15.Scale the ReplicaSet to 5 PODs.
+Use kubectl scale command or edit the replicaset using kubectl edit replicaset.
+->
+controlplane ~ ➜  kubectl scale rs new-replica-set --replicas=5
+replicaset.apps/new-replica-set scaled
+
+16.Now scale the ReplicaSet down to 2 PODs.
+Use the kubectl scale command or edit the replicaset using kubectl edit replicaset.
+
+controlplane ~ ➜  kubectl scale rs new-replica-set --replicas=2
+replicaset.apps/new-replica-set scaled
