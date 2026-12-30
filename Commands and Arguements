@@ -1,0 +1,206 @@
+1.How many PODs exist on the system?
+In the current(default) namespace
+
+controlplane ~ ➜  k get pods 
+NAME             READY   STATUS    RESTARTS   AGE
+ubuntu-sleeper   1/1     Running   0          49s
+
+->1
+
+2.What is the command used to run the pod ubuntu-sleeper?
+->Sleep 4800
+
+3.Create a pod named ubuntu-sleeper-2 with the ubuntu image, whose container sleeps for 5000 seconds. Complete the file /root/ubuntu-sleeper-2.yaml and create the pod from it.
+Note: Only make the necessary changes. Do not modify the name. The pod must exist in the cluster: editing the file alone is not enough. The sleep can be set with command alone or split across command and args.
+controlplane ~ ➜  vi ubuntu-sleeper-2.yaml 
+
+controlplane ~ ➜  cat ubuntu-sleeper-2.yaml 
+apiVersion: v1 
+kind: Pod 
+metadata:
+  name: ubuntu-sleeper-2 
+spec:
+  containers:
+  - name: ubuntu
+    image: ubuntu
+    command:
+      - "sleep"
+      - "5000"
+
+controlplane ~ ➜  kubectl apply -f /root/ubuntu-sleeper-2.yaml
+pod/ubuntu-sleeper-2 created
+
+controlplane ~ ➜  kubectl get pods
+NAME               READY   STATUS    RESTARTS   AGE
+ubuntu-sleeper     1/1     Running   0          9m19s
+ubuntu-sleeper-2   1/1     Running   0          18s
+
+4.Create the pod ubuntu-sleeper-3 from the file /root/ubuntu-sleeper-3.yaml. The file has a mistake that stops the pod from being created: fix it, then create the pod. The container must sleep for 1200 seconds.
+Note: Only make the necessary changes. Do not modify the name. The pod must exist in the cluster: editing the file alone is not enough.
+controlplane ~ ➜  vi ubuntu-sleeper-3.yaml 
+
+controlplane ~ ➜  cat ubuntu-sleeper-3.yaml 
+apiVersion: v1 
+kind: Pod 
+metadata:
+  name: ubuntu-sleeper-3 
+spec:
+  containers:
+  - name: ubuntu
+    image: ubuntu
+    command:
+      - "sleep"
+      - "1200"
+
+controlplane ~ ➜  kubectl apply -f ubuntu-sleeper-3.yaml 
+pod/ubuntu-sleeper-3 created
+
+controlplane ~ ➜  kubectl get pods 
+NAME               READY   STATUS    RESTARTS   AGE
+ubuntu-sleeper     1/1     Running   0          11m
+ubuntu-sleeper-2   1/1     Running   0          2m47s
+ubuntu-sleeper-3   1/1     Running   0          7s
+
+5.Update pod ubuntu-sleeper-3 so that its container sleeps for 2000 seconds.
+Note: Only make the necessary changes. Do not modify the name of the pod. The command of an existing pod cannot be changed in place, so the pod must be recreated.
+controlplane ~ ➜  vi ubuntu-sleeper-3.yaml 
+
+controlplane ~ ➜  cat ubuntu-sleeper-3.yaml 
+apiVersion: v1 
+kind: Pod 
+metadata:
+  name: ubuntu-sleeper-3 
+spec:
+  containers:
+  - name: ubuntu
+    image: ubuntu
+    command:
+      - "sleep"
+      - "2000"
+
+controlplane ~ ➜  kubectl delete pod ubuntu-sleeper-3 --force
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "ubuntu-sleeper-3" force deleted from default namespace
+
+controlplane ~ ➜  kubectl apply -f ubuntu-sleeper-3.yaml 
+pod/ubuntu-sleeper-3 created
+
+controlplane ~ ➜  kubectl get pods 
+NAME               READY   STATUS    RESTARTS   AGE
+ubuntu-sleeper     1/1     Running   0          14m
+ubuntu-sleeper-2   1/1     Running   0          5m31s
+ubuntu-sleeper-3   1/1     Running   0          7s
+
+6.A Dockerfile named Dockerfile is located at /root/webapp-color.
+Inspect it carefully and identify which command will be executed when a container is started from this image.
+
+controlplane ~ ➜  cd /root/webapp-color
+
+controlplane ~/webapp-color ➜  ls
+Dockerfile   Dockerfile2
+
+controlplane ~/webapp-color ➜  cat Dockerfile
+FROM python:3.6-alpine
+
+RUN pip install flask
+
+COPY . /opt/
+
+EXPOSE 8080
+
+WORKDIR /opt
+
+ENTRYPOINT ["python", "app.py"]
+
+ ["python", "app.py"]
+7.A Dockerfile named Dockerfile2 is located at /root/webapp-color.
+
+Inspect it carefully and identify which command will be executed when a container is started from this image.
+
+controlplane ~/webapp-color ✖ cat Dockerfile2
+FROM python:3.6-alpine
+
+RUN pip install flask
+
+COPY . /opt/
+
+EXPOSE 8080
+
+WORKDIR /opt
+
+ENTRYPOINT ["python", "app.py"]
+
+CMD ["--color", "red"]
+"python", "app.py" color red
+
+8.You are given a directory /root/webapp-color-2 that contains a Dockerfile and a Kubernetes pod YAML file webapp-color-pod.yaml.
+
+When the Pod defined in webapp-color-pod.yaml starts, which command will actually run inside the container?
+
+controlplane ~/webapp-color-2 ➜  cat webapp-color-pod.yaml 
+apiVersion: v1 
+kind: Pod 
+metadata:
+  name: webapp-green
+  labels:
+      name: webapp-green 
+spec:
+  containers:
+  - name: simple-webapp
+    image: kodekloud/webapp-color
+    command: ["python", "app.py"]
+    args: ["--color", "green"]
+
+
+
+9.You are given a directory /root/webapp-color-3 that contains a Dockerfile and a Kubernetes pod YAML file webapp-color-pod-2.yaml.
+
+When the Pod defined in webapp-color-pod-2.yaml starts, which command will actually run inside the container?
+
+controlplane ~/webapp-color-3 ➜  cat webapp-color-pod-2.yaml 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: webapp-green
+  labels:
+    name: webapp-green
+spec:
+  containers:
+  - name: simple-webapp
+    image: kodekloud/webapp-color
+    args: ["--color", "pink"]
+
+python app.py color pink
+
+10.Task: Create a Kubernetes Pod that runs a web application with a green background.
+
+Requirements:
+
+Pod Name: webapp-green
+Docker Image: kodekloud/webapp-color
+The application must display a green background instead of the default blue.
+Pass the command-line argument: --color=green as container arguments (args), not as a command.
+
+Pod Name: webapp-green
+Image: kodekloud/webapp-color
+Command line arguments: --color=green
+
+controlplane ~ ➜  kubectl run webapp-green --image=kodekloud/webapp-color -- --color=green
+pod/webapp-green created
+
+controlplane ~ ➜  kubectl get pods
+NAME               READY   STATUS              RESTARTS   AGE
+ubuntu-sleeper     1/1     Running             0          27m
+ubuntu-sleeper-2   1/1     Running             0          18m
+ubuntu-sleeper-3   1/1     Running             0          12m
+webapp-green       0/1     ContainerCreating   0          5s
+
+controlplane ~ ➜  ls
+sample.yaml            ubuntu-sleeper-2.yaml  ubuntu-sleeper-3.yaml  webapp-color           webapp-color-2         webapp-color-3
+
+controlplane ~ ➜  kubectl get pods
+NAME               READY   STATUS    RESTARTS   AGE
+ubuntu-sleeper     1/1     Running   0          28m
+ubuntu-sleeper-2   1/1     Running   0          19m
+ubuntu-sleeper-3   1/1     Running   0          13m
+webapp-green       1/1     Running   0          55s
