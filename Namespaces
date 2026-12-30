@@ -1,0 +1,61 @@
+1.How many Namespaces exist on the system?
+
+controlplane ~ ➜  k get ns
+NAME              STATUS   AGE
+default           Active   15m
+dev               Active   7m29s
+finance           Active   7m29s
+kube-node-lease   Active   15m
+kube-public       Active   15m
+kube-system       Active   15m
+manufacturing     Active   7m28s
+marketing         Active   7m29s
+prod              Active   7m29s
+research          Active   7m28s
+
+2.How many pods exist in the research namespace?
+Note: the pods in this namespace may show a status such as Completed or CrashLoopBackOff. This is expected: they run a short-lived busybox container that exits right away. Count them anyway, whatever their status.
+-2
+
+3.Create a POD in the finance namespace.
+Use the spec given below:
+Name: redis
+Image name: redis
+You can use kubectl run or a YAML manifest.
+
+
+controlplane ~ ➜  kubectl run redis --image=redis -n=finance
+pod/redis created
+
+
+4.Which namespace has the blue pod in it?
+controlplane ~ ➜  k get pods -n marketing -owide
+NAME       READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+blue       1/1     Running   0          14m   10.22.0.15   controlplane   <none>           <none>
+redis-db   1/1     Running   0          14m   10.22.0.14   controlplane   <none>           <none>
+
+-> marketing
+
+5.Access the Blue web application using the link above your terminal!!
+Click the blue-application-ui link above the terminal. The page is a connectivity test: enter a Host (a service DNS name) and a Port, then run the test to see if the Blue application can reach it. You will use it in the next questions.
+->ok
+
+6.The Blue application needs to connect to the Redis database through the redis-db-service Service (it sends traffic to the redis-db pod). Both are in the marketing namespace. What is the shortest DNS name the Blue application can use to reach this service?
+You can try it in the web application UI: enter the host name and port 6379.
+Note: a short name always resolves to the Service in the application's own namespace (marketing). A "Success!" in the UI therefore only confirms the marketing Service, not the one in dev.
+controlplane ~ ➜  kubectl get pods -n=marketing
+NAME       READY   STATUS    RESTARTS   AGE
+blue       1/1     Running   0          19m
+redis-db   1/1     Running   0          19m
+
+controlplane ~ ➜  kubectl get svc -n=marketing
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+blue-service       NodePort    10.43.252.206   <none>        8080:30082/TCP   19m
+redis-db-service   ClusterIP   10.43.131.185   <none>        6379/TCP         19m
+
+->redis-db-service
+
+7.What is the fully qualified domain name (FQDN) the Blue application should use to access the redis-db-service Service in the dev namespace?
+You can try it in the web application UI: enter the host name and port 6379.
+
+->redis-db-service.dev.svc.cluster.local
