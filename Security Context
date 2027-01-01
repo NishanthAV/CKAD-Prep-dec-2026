@@ -1,0 +1,466 @@
+1.What is the user used to execute the sleep process within the ubuntu-sleeper pod?
+
+In the current (default) namespace.
+controlplane ~ kubectl exec ubuntu-sleeper -- whoami
+root
+
+2.Edit the pod ubuntu-sleeper running in the default namespace, to run the sleep process with user ID 1010.
+Note: Only make the necessary changes. Do not modify the name or image of the pod. The security context of a running pod cannot be changed in place: delete and recreate the pod (for example kubectl replace --force -f ubuntu-sleeper.yaml).
+controlplane ~ ➜  vi ubuntu-sleeper.yaml 
+
+controlplane ~ ➜  cat ubuntu-sleeper.yaml 
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2027-01-01T10:59:26Z"
+  generation: 1
+  name: ubuntu-sleeper
+  namespace: default
+  resourceVersion: "1277"
+  uid: c2625704-8e4d-46ae-86d7-ff65ab0bd5d2
+spec:
+  containers:
+  - command:
+    - sleep
+    - "4800"
+    image: ubuntu
+    imagePullPolicy: Always
+    name: ubuntu
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mlnx7
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: controlplane
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext:
+    runAsUser: 1010
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-mlnx7
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:29Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:29Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - containerID: containerd://7f8d784d5bdb1edb2ad734bdafc57f8d7df871b8c7efd28334e9175e2e4200e5
+    image: docker.io/library/ubuntu:latest
+    imageID: docker.io/library/ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    lastState: {}
+    name: ubuntu
+    ready: true
+    resources: {}
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2027-01-01T10:59:29Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mlnx7
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 10.244.253.170
+  hostIPs:
+  - ip: 10.244.253.170
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.22.0.10
+  podIPs:
+  - ip: 10.22.0.10
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2027-01-01T10:59:26Z"
+
+controlplane ~ ➜  controlplane ~ ➜  kubectl replace --force -f ubuntu-sleeper.yaml 
+pod "ubuntu-sleeper" deleted from default namespace
+pod/ubuntu-sleeper replaced
+
+3.A Pod definition file named multi-pod.yaml is given. With what user are the processes in the web container started? The pod is created with multiple containers and security contexts defined at the Pod and Container level.
+
+controlplane ~ ➜  vi multi-pod.yaml 
+
+controlplane ~ ➜  cat multi-pod.yaml 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: multi-pod
+spec:
+  securityContext:
+    runAsUser: 1001
+  containers:
+  -  image: ubuntu
+     name: web
+     command: ["sleep", "5000"]
+     securityContext:
+      runAsUser: 1002
+
+  -  image: ubuntu
+     name: sidecar
+     command: ["sleep", "5000"]
+
+->1002
+
+4.Within the same multi-pod definition file, which user is utilized to start the processes in the sidecar container?
+-1001
+
+5.Update the pod ubuntu-sleeper to run as Root user and with the SYS_TIME capability.
+Note:
+Set the capabilities within the container, not at the pod level, as setting them at the pod level is not supported. To run as root, remove the runAsUser: 1010 set in the previous task (or set runAsUser: 0). The security context of a running pod cannot be changed in place: delete and recreate the pod (for example kubectl replace --force -f ubuntu-sleeper.yaml).
+controlplane ~ ➜  cat ubuntu-sleeper.yaml 
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2027-01-01T10:59:26Z"
+  generation: 1
+  name: ubuntu-sleeper
+  namespace: default
+  resourceVersion: "1277"
+  uid: c2625704-8e4d-46ae-86d7-ff65ab0bd5d2
+spec:
+  containers:
+  - command:
+    - sleep
+    - "4800"
+    image: ubuntu
+    imagePullPolicy: Always
+    name: ubuntu
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mlnx7
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: controlplane
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext:
+    runAsUser: 1010
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-mlnx7
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:29Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:29Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - containerID: containerd://7f8d784d5bdb1edb2ad734bdafc57f8d7df871b8c7efd28334e9175e2e4200e5
+    image: docker.io/library/ubuntu:latest
+    imageID: docker.io/library/ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    lastState: {}
+    name: ubuntu
+    ready: true
+    resources: {}
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2027-01-01T10:59:29Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mlnx7
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 10.244.253.170
+  hostIPs:
+  - ip: 10.244.253.170
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.22.0.10
+  podIPs:
+  - ip: 10.22.0.10
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2027-01-01T10:59:26Z"
+
+controlplane ~ ➜  vi ubuntu-sleeper.yaml 
+
+controlplane ~ ➜  cat ubuntu-sleeper.yaml 
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2027-01-01T10:59:26Z"
+  generation: 1
+  name: ubuntu-sleeper
+  namespace: default
+  resourceVersion: "1277"
+  uid: c2625704-8e4d-46ae-86d7-ff65ab0bd5d2
+spec:
+  containers:
+  - command:
+    - sleep
+    - "4800"
+    image: ubuntu
+    imagePullPolicy: Always
+    name: ubuntu
+    securityContext:        # Updated securityContext on container level
+      capabilities:
+        add: ["SYS_TIME"]
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mlnx7
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: controlplane
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-mlnx7
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:29Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:29Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-01T10:59:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - containerID: containerd://7f8d784d5bdb1edb2ad734bdafc57f8d7df871b8c7efd28334e9175e2e4200e5
+    image: docker.io/library/ubuntu:latest
+    imageID: docker.io/library/ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    lastState: {}
+    name: ubuntu
+    ready: true
+    resources: {}
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2027-01-01T10:59:29Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mlnx7
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 10.244.253.170
+  hostIPs:
+  - ip: 10.244.253.170
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.22.0.10
+  podIPs:
+  - ip: 10.22.0.10
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2027-01-01T10:59:26Z"
+
+controlplane ~ ➜  kubectl replace --force -f ubuntu-sleeper.yaml
+pod "ubuntu-sleeper" deleted from default namespace
+pod/ubuntu-sleeper replaced
+
+6.Question 6 of 6
+
+Now update the pod to also make use of the NET_ADMIN capability.
+
+
+Note:
+Ensure that you set the capabilities at the container level rather than at the pod level, as configuring them at the pod level is not supported. Keep the SYS_TIME capability from the previous task. The security context of a running pod cannot be changed in place: delete and recreate the pod (for example kubectl replace --force -f ubuntu-sleeper.yaml).
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ubuntu-sleeper
+  namespace: default
+spec:
+  containers:
+  - command:
+    - sleep
+    - "4800"
+    image: ubuntu
+    name: ubuntu
+    securityContext:
+      capabilities:
+        add: ["SYS_TIME", "NET_ADMIN"]      # NET_ADMIN capability added
+
+controlplane ~ ➜  kubectl replace --force -f ubuntu-sleeper.yaml
+pod "ubuntu-sleeper" deleted from default namespace
+pod/ubuntu-sleeper replaced
+
+
+
