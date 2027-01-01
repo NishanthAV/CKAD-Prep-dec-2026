@@ -1,0 +1,188 @@
+1.A pod called rabbit is deployed. Identify the CPU request set on its container.
+
+in the current(default) namespace
+
+
+controlplane ~ ➜  kubectl describe pod rabbit 
+Name:             rabbit
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.70.220
+Start Time:       Fri, 01 Jan 2027 15:23:07 +0000
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.22.0.10
+IPs:
+  IP:  10.22.0.10
+Containers:
+  cpu-stress:
+    Container ID:  containerd://72a6cd944523e6dbfeced59d03f138f5a65bb486367d489bddcbce00f9d82c6f
+    Image:         ubuntu
+    Image ID:      docker.io/library/ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    Port:          <none>
+    Host Port:     <none>
+    Args:
+      sleep
+      1000
+    State:          Running
+      Started:      Fri, 01 Jan 2027 15:23:10 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:  1
+    Requests:
+      cpu:        500m
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-wr2g5 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-wr2g5:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  47s   default-scheduler  Successfully assigned default/rabbit to controlplane
+  Normal  Pulling    47s   kubelet            spec.containers{cpu-stress}: Pulling image "ubuntu"
+  Normal  Pulled     45s   kubelet            spec.containers{cpu-stress}: Successfully pulled image "ubuntu" in 2.026s (2.026s including waiting). Image size: 42180273 bytes.
+  Normal  Created    45s   kubelet            spec.containers{cpu-stress}: Container created
+  Normal  Started    45s   kubelet            spec.containers{cpu-stress}: Container started
+
+->500M
+
+2.Delete the rabbit Pod.
+Once deleted, wait for the pod to fully terminate.
+controlplane ~ ➜  kubectl delete pod rabbit 
+pod "rabbit" deleted from default namespace
+
+3.Another pod named elephant has been deployed in the default namespace but is failing to reach a running state.
+
+Inspect this pod using the command kubectl describe and identify the Last State Reason that explains why the container continues to crash.
+
+Last State appears in the kubectl describe output only after the container has stopped at least once. If you don't see it yet, wait a few seconds and run the command again.
+
+controlplane ~ ➜  kubectl describe pod elephant 
+Name:             elephant
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.70.220
+Start Time:       Fri, 01 Jan 2027 15:26:07 +0000
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.22.0.11
+IPs:
+  IP:  10.22.0.11
+Containers:
+  mem-stress:
+    Container ID:  containerd://ce4aadd90b532004b0c03d69f7e67c1ac335c3d9fb11fd7adfdb47ad4fcd913e
+    Image:         polinux/stress
+    Image ID:      docker.io/polinux/stress@sha256:b6144f84f9c15dac80deb48d3a646b55c7043ab1d83ea0a697c09097aaad21aa
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      stress
+    Args:
+      --vm
+      1
+      --vm-bytes
+      15M
+      --vm-hang
+      1
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Fri, 01 Jan 2027 15:26:23 +0000
+      Finished:     Fri, 01 Jan 2027 15:26:24 +0000
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Fri, 01 Jan 2027 15:26:10 +0000
+      Finished:     Fri, 01 Jan 2027 15:26:10 +0000
+    Ready:          False
+    Restart Count:  2
+    Limits:
+      memory:  10Mi
+    Requests:
+      memory:     5Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-8vvq2 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-8vvq2:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  33s                default-scheduler  Successfully assigned default/elephant to controlplane
+  Normal   Pulled     32s                kubelet            spec.containers{mem-stress}: Successfully pulled image "polinux/stress" in 871ms (871ms including waiting). Image size: 4041495 bytes.
+  Normal   Pulled     31s                kubelet            spec.containers{mem-stress}: Successfully pulled image "polinux/stress" in 321ms (321ms including waiting). Image size: 4041495 bytes.
+  Normal   Pulling    18s (x3 over 33s)  kubelet            spec.containers{mem-stress}: Pulling image "polinux/stress"
+  Normal   Created    18s (x3 over 32s)  kubelet            spec.containers{mem-stress}: Container created
+  Normal   Started    18s (x3 over 32s)  kubelet            spec.containers{mem-stress}: Container started
+  Normal   Pulled     18s                kubelet            spec.containers{mem-stress}: Successfully pulled image "polinux/stress" in 335ms (335ms including waiting). Image size: 4041495 bytes.
+  Warning  BackOff    17s (x3 over 30s)  kubelet            spec.containers{mem-stress}: Back-off restarting failed container mem-stress in pod elephant_default(c0e28518-50b4-43cd-94f6-9ad56779e27d)
+
+->OOM Killed
+
+controlplane ~ ➜  kubectl get pod elephant -o wide 
+NAME       READY   STATUS      RESTARTS      AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+elephant   0/1     OOMKilled   4 (95s ago)   2m17s   10.22.0.11   controlplane   <none>           <none>
+
+4.The elephant pod runs a process that consumes 15Mi of memory. Increase the memory limit of its mem-stress container to 20Mi.
+
+
+Delete and recreate the pod if required. Do not modify anything other than the required fields.
+
+
+controlplane ~ ➜  vi elephant.yaml 
+
+  resources:
+    limits:
+      memory: 20Mi
+    requests:
+      memory: 5Mi
+controlplane ~ ➜  kubectl delete pod elephant 
+pod "elephant" deleted from default namespace
+
+controlplane ~ ➜  kubectl apply -f elephant.yaml 
+pod/elephant created
+
+5.Delete the elephant Pod.
+Once deleted, wait for the pod to fully terminate.
+controlplane ~ ✖ kubectl get pods -owide
+NAME       READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+elephant   1/1     Running   0          76s   10.22.0.12   controlplane   <none>           <none>
+
