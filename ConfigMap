@@ -1,0 +1,145 @@
+1.How many PODs exist on the system?
+in the current(default) namespace
+->1
+
+2.What is the environment variable name set on the container in the pod?
+controlplane ~ ➜  k describe pod webapp-color 
+Name:             webapp-color
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.154.50
+Start Time:       Thu, 31 Dec 2026 06:52:26 +0000
+Labels:           name=webapp-color
+Annotations:      <none>
+Status:           Running
+IP:               10.22.0.10
+IPs:
+  IP:  10.22.0.10
+Containers:
+  webapp-color:
+    Container ID:   containerd://df2ba502fcd3fefeb828ee9f97c59dbb66d63546be1a08e993d2661ef007c97f
+    Image:          kodekloud/webapp-color
+    Image ID:       docker.io/kodekloud/webapp-color@sha256:99c3821ea49b89c7a22d3eebab5c2e1ec651452e7675af243485034a72eb1423
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Thu, 31 Dec 2026 06:52:31 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      APP_COLOR:  pink
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-sdrfv (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-sdrfv:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  2m30s  default-scheduler  Successfully assigned default/webapp-color to controlplane
+  Normal  Pulling    2m30s  kubelet            spec.containers{webapp-color}: Pulling image "kodekloud/webapp-color"
+  Normal  Pulled     2m26s  kubelet            spec.containers{webapp-color}: Successfully pulled image "kodekloud/webapp-color" in 3.554s (3.554s including waiting). Image size: 31777918 bytes.
+  Normal  Created    2m26s  kubelet            spec.containers{webapp-color}: Container created
+  Normal  Started    2m26s  kubelet            spec.containers{webapp-color}: Container started
+
+  ->APP_COLOR
+
+  3.What is the value set on the environment variable APP_COLOR on the container in the pod?
+->pink
+
+4.Update the environment variable on the POD to display a green background.
+Note: Delete and recreate the POD. Only make the necessary changes. Do not modify the name of the Pod or its label (name=webapp-color).
+controlplane ~ ➜  vi pod.yaml 
+
+controlplane ~ ➜  kubectl delete pod webapp-color 
+pod "webapp-color" deleted from default namespace
+
+controlplane ~ ➜  kubectl apply -f pod.yaml 
+pod/webapp-color created
+
+5.How many ConfigMaps exists in the default namespace?
+controlplane ~ ➜  kubectl get configmaps 
+NAME               DATA   AGE
+db-config          3      21s
+kube-root-ca.crt   1      23m
+
+->2
+
+5.Identify the database host from the config map db-config.
+controlplane ~ ➜  kubectl describe configmaps db-config
+Name:         db-config
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+
+Data
+====
+DB_HOST:
+----
+SQL01.example.com
+
+DB_NAME:
+----
+SQL01
+
+DB_PORT:
+----
+3306
+
+
+BinaryData
+====
+
+Events:  <none>
+
+->SQL01.example.com
+
+6.Create a new ConfigMap for the webapp-color POD. Use the spec given below.
+ConfigMap Name: webapp-config-map. Data: APP_COLOR=darkblue and APP_OTHER=disregard.
+ConfigMap Name: webapp-config-map
+Data: APP_COLOR=darkblue
+Data: APP_OTHER=disregard
+
+controlplane ~ ➜  kubectl create cm webapp-config-map --from-literal=APP_COLOR=darkblue --from-literal=APP_OTHER=disregard
+configmap/webapp-config-map created
+
+controlplane ~ ➜  kubectl get configmaps 
+NAME                DATA   AGE
+db-config           3      5m43s
+kube-root-ca.crt    1      29m
+webapp-config-map   2      7s
+
+change config
+ - env:
+    - name: APP_COLOR
+      valueFrom:
+        ConfigMapKeyRef:
+          name: webapp-config-map
+          key: APP_COLOR
+
+          
+
+
+
+
+
+
+
+
+
