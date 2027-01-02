@@ -1,0 +1,101 @@
+1.A pod definition file named throw-dice-pod.yaml is given. The image throw-dice randomly returns a value between 1 and 6. 6 is considered success and all others are failure. Try deploying the POD and view the POD logs for the generated number.
+
+
+File is located at /root/throw-dice-pod.yaml
+controlplane ~ ➜  kubectl create -f throw-dice-pod.yaml
+pod/throw-dice-pod created
+
+2.Create a Job named throw-dice-job from the kodekloud/throw-dice image, using either the Pod definition file or an imperative command. Give it a backoffLimit high enough (for example 15) that it keeps retrying until it throws a 6; a later question asks how many attempts it took.
+Use the specification given below.
+
+Use the following YAML file to create the job:
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: throw-dice-job
+spec:
+  backoffLimit: 15 # This is so the job does not quit before it succeeds.
+  template:
+    spec:
+      containers:
+      - name: throw-dice
+        image: kodekloud/throw-dice
+      restartPolicy: Never
+
+3. How many attempts did it take to complete the job?
+
+controlplane ~ ➜  kubectl describe job throw-dice-job | grep -i "Success"
+  Normal  SuccessfulCreate  74s   job-controller  Created pod: throw-dice-job-jmm96
+  Normal  SuccessfulCreate  62s   job-controller  Created pod: throw-dice-job-7p6bb
+
+4.Recreate the job throw-dice-job so that it needs 2 successful 6's to complete (completions: 2), and wait until both have succeeded.
+A job's completions cannot be changed in place, so the existing job has to be replaced. Wait until COMPLETIONS shows 2/2 before you go to the next question: it asks how many attempts the job took.  
+
+controlplane ~ ➜  kubectl delete job throw-dice-job
+job.batch "throw-dice-job" deleted from default namespace
+
+5.How many attempts did it take to complete the job this time?
+controlplane ~ ➜  kubectl describe job throw-dice-job | grep -i "Success"
+  Normal  SuccessfulCreate  57s   job-controller  Created pod: throw-dice-job-xgv58
+  Normal  SuccessfulCreate  53s   job-controller  Created pod: throw-dice-job-jfkx5
+  Normal  SuccessfulCreate  42s   job-controller  Created pod: throw-dice-job-bdlt7
+
+6.That took a while. Let us try to speed it up by running up to 3 pods in parallel. Recreate the job throw-dice-job so that it needs 3 successful 6's (completions: 3) and runs up to 3 pods at the same time (parallelism: 3).
+Replace the existing job. The check reads the new job's spec; it does not wait for the job to finish.
+Delete the existing job first (its completions cannot be changed in place):
+
+kubectl delete job throw-dice-job
+Then create the job from the following YAML file (for example save it as throw-dice-job.yaml and run kubectl create -f throw-dice-job.yaml):
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: throw-dice-job
+spec:
+  completions: 3
+  parallelism: 3
+  backoffLimit: 25 # This is so the job does not quit before it succeeds.
+  template:
+    spec:
+      containers:
+      - name: throw-dice
+        image: kodekloud/throw-dice
+      restartPolicy: Never
+
+
+
+ 7.Let us now schedule that job to run at 21:30 hours every day.
+Create a CronJob named throw-dice-cron-job that runs the same job (kodekloud/throw-dice image). CronJobs use apiVersion: batch/v1: the batch/v1beta1 version shown in older videos was removed in Kubernetes 1.25.     
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: throw-dice-cron-job
+spec:
+  schedule: "30 21 * * *"
+  jobTemplate:
+    spec:
+      completions: 3
+      parallelism: 3
+      backoffLimit: 25 # This is so the job does not quit before it succeeds.
+      template:
+        spec:
+          containers:
+          - name: throw-dice
+            image: kodekloud/throw-dice
+          restartPolicy: Never
+
+
+
+
+controlplane ~ ➜  ls
+throw-dice-job.yaml  throw-dice-pod.yaml
+
+controlplane ~ ➜  vi throw-dice-job.yaml 
+
+controlplane ~ ➜  vi throw-dice-cron-job.yaml
+
+controlplane ~ ➜  kubectl apply -f throw-dice-cron-job.yaml 
+cronjob.batch/throw-dice-cron-job created
+
+  
