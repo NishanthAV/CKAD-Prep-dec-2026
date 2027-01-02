@@ -1,0 +1,543 @@
+1.Identify the pod that has an initContainer configured.
+controlplane ~ ✖ kubectl describe pod blue | grep -i Init
+Init Containers:
+  init-myservice:
+  Initialized                 True 
+  Normal  Pulling    2m35s  kubelet            spec.initContainers{init-myservice}: Pulling image "busybox"
+  Normal  Pulled     2m34s  kubelet            spec.initContainers{init-myservice}: Successfully pulled image "busybox" in 575ms (575ms including waiting). Image size: 2236246 bytes.
+  Normal  Created    2m34s  kubelet            spec.initContainers{init-myservice}: Container created
+  Normal  Started    2m34s  kubelet            spec.initContainers{init-myservice}: Container started
+
+  -> blue
+
+2.What is the image used by the initContainer on the blue pod?
+->busybox
+
+3.What is the state of the initContainer on pod blue?
+
+controlplane ~ ✖ kubectl describe pod blue
+Name:             blue
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.154.56
+Start Time:       Sat, 02 Jan 2027 11:18:59 +0000
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.22.0.12
+IPs:
+  IP:  10.22.0.12
+Init Containers:
+  init-myservice:
+    Container ID:  containerd://00313b8aecb82dfc84b9824b7571d29f0cab11db25aa5b0b558ea067cd1273cb
+    Image:         busybox
+    Image ID:      docker.io/library/busybox@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      sleep 5
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Sat, 02 Jan 2027 11:19:00 +0000
+      Finished:     Sat, 02 Jan 2027 11:19:05 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qgbn8 (ro)
+Containers:
+  blue-container:
+    Container ID:  containerd://e9cb6b51c634a670b7c502338dcfaa7fdcbe1bbf0903f4a5bfe7e3ff423407c0
+    Image:         busybox:1.28
+    Image ID:      docker.io/library/busybox@sha256:141c253bc4c3fd0a201d32dc1f493bcf3fff003b6df416dea4f41046e0f37d47
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      echo The app is running! && sleep 3600
+    State:          Running
+      Started:      Sat, 02 Jan 2027 11:19:06 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qgbn8 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-qgbn8:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  4m30s  default-scheduler  Successfully assigned default/blue to controlplane
+  Normal  Pulling    4m30s  kubelet            spec.initContainers{init-myservice}: Pulling image "busybox"
+  Normal  Pulled     4m29s  kubelet            spec.initContainers{init-myservice}: Successfully pulled image "busybox" in 575ms (575ms including waiting). Image size: 2236246 bytes.
+  Normal  Created    4m29s  kubelet            spec.initContainers{init-myservice}: Container created
+  Normal  Started    4m29s  kubelet            spec.initContainers{init-myservice}: Container started
+  Normal  Pulled     4m23s  kubelet            spec.containers{blue-container}: Container image "busybox:1.28" already present on machine and can be accessed by the pod
+  Normal  Created    4m23s  kubelet            spec.containers{blue-container}: Container created
+  Normal  Started    4m23s  kubelet            spec.containers{blue-container}: Container started
+
+  ->Terminated
+
+  4.Why is the initContainer terminated? What is the reason?
+  ->process completed successfully
+
+  5.We just created a new pod named purple. How many initContainers does it have?
+  
+controlplane ~ ➜  kubectl describe pod purple | grep -i Init
+Init Containers:
+      Reason:       PodInitializing
+      Reason:       PodInitializing
+  Initialized                 False 
+  Normal  Pulled     59s   kubelet            spec.initContainers{warm-up-1}: Container image "busybox:1.28" already present on machine and can be accessed by the pod
+  Normal  Created    59s   kubelet            spec.initContainers{warm-up-1}: Container created
+  Normal  Started    59s   kubelet            spec.initContainers{warm-up-1}: Container started
+
+  controlplane ~ ➜  kubectl describe pod purple
+Name:             purple
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.154.56
+Start Time:       Sat, 02 Jan 2027 11:25:51 +0000
+Labels:           <none>
+Annotations:      <none>
+Status:           Pending
+IP:               10.22.0.13
+IPs:
+  IP:  10.22.0.13
+Init Containers:
+  warm-up-1:
+    Container ID:  containerd://bb52dc05bc61e21e6a9807ae625bd003156cfeea664f1cb94e9ee450b7a7950c
+    Image:         busybox:1.28
+    Image ID:      docker.io/library/busybox@sha256:141c253bc4c3fd0a201d32dc1f493bcf3fff003b6df416dea4f41046e0f37d47
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      sleep 600
+    State:          Running
+      Started:      Sat, 02 Jan 2027 11:25:51 +0000
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-656nl (ro)
+  warm-up-2:
+    Container ID:  
+    Image:         busybox:1.28
+    Image ID:      
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      sleep 1200
+    State:          Waiting
+      Reason:       PodInitializing
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-656nl (ro)
+Containers:
+  purple-container:
+    Container ID:  
+    Image:         busybox:1.28
+    Image ID:      
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      echo The app is running! && sleep 3600
+    State:          Waiting
+      Reason:       PodInitializing
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-656nl (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 False 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-656nl:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  93s   default-scheduler  Successfully assigned default/purple to controlplane
+  Normal  Pulled     93s   kubelet            spec.initContainers{warm-up-1}: Container image "busybox:1.28" already present on machine and can be accessed by the pod
+  Normal  Created    93s   kubelet            spec.initContainers{warm-up-1}: Container created
+  Normal  Started    93s   kubelet            spec.initContainers{warm-up-1}: Container started
+
+  -.2
+
+  6.What is the lifecycle status (phase) of the purple pod?
+The Init:0/2 in the STATUS column of kubectl get pod purple is not the lifecycle status.
+
+controlplane ~ ➜  kubectl describe pod purple | grep -i "^status:"
+Status:           Pending
+
+7.How long after the creation of the purple pod will its main container (purple-container) start, so that the application is available to users?
+-> 30minutes (600+1200)
+
+8.Update the pod red to use an initContainer named red-initcontainer that uses the busybox image and sleeps for 20 seconds (sleep 20).
+Delete and re-create the pod if necessary, but keep red-container as it is (its name, image and command). The pod becomes Running only after the initContainer finishes, so wait about 20 seconds before you click Check.
+Is the red pod running?
+initContainer uses the busybox image ?
+initContainer runs the command sleep 20
+Is the initContainer named red-initcontainer?
+
+controlplane ~ ✖ kubectl get pod red -o yaml > red.yaml
+
+controlplane ~ ➜  ls
+red.yaml     sample.yaml
+
+controlplane ~ ➜  cat red.yaml 
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2027-01-02T11:18:59Z"
+  generation: 1
+  name: red
+  namespace: default
+  resourceVersion: "1187"
+  uid: ee17620f-485b-44d1-b927-c8b4c9d74ea6
+spec:
+  containers:
+  - command:
+    - sh
+    - -c
+    - echo The app is running! && sleep 3600
+    image: busybox:1.28
+    imagePullPolicy: IfNotPresent
+    name: red-container
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-fzfxs
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: controlplane
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-fzfxs
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:18:59Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:18:59Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:19:00Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:19:00Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:18:59Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - containerID: containerd://f3ffec10b72744e4955b79add8e7679b8a83a1f047df3966eb5ebba3fa3b3d9a
+    image: docker.io/library/busybox:1.28
+    imageID: docker.io/library/busybox@sha256:141c253bc4c3fd0a201d32dc1f493bcf3fff003b6df416dea4f41046e0f37d47
+    lastState: {}
+    name: red-container
+    ready: true
+    resources: {}
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2027-01-02T11:19:00Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        - 10
+        uid: 0
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-fzfxs
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 10.244.154.56
+  hostIPs:
+  - ip: 10.244.154.56
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.22.0.10
+  podIPs:
+  - ip: 10.22.0.10
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2027-01-02T11:18:59Z"
+
+kubectl get pod red -o yaml > red.yaml
+
+  spec:
+  initContainers:
+  - image:  busybox
+    name: red-initContainer
+    command:
+      - "sleep"
+      - "20"
+
+ controlplane ~ ➜  kubectl apply -f red.yaml 
+The Pod "red" is invalid: spec.initContainers[0].name: Invalid value: "red-initContainer": a lowercase RFC 1123 label must consist of lower case alphanumeric characters or '-', and must start and end with an alphanumeric character (e.g. 'my-name',  or '123-abc', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?')
+
+controlplane ~ ✖ sed -i 's/red-initContainer/red-initcontainer/' red.yaml
+
+controlplane ~ ➜  kubectl apply -f red.yaml 
+pod/red created
+
+ controlplane ~ ➜  cat red.yaml 
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2027-01-02T11:18:59Z"
+  generation: 1
+  name: red
+  namespace: default
+  resourceVersion: "1187"
+  uid: ee17620f-485b-44d1-b927-c8b4c9d74ea6
+spec:
+  initContainers:
+  - image:  busybox
+    name: red-initcontainer
+    command:
+      - "sleep"
+      - "20"
+  containers:
+  - command:
+    - sh
+    - -c
+    - echo The app is running! && sleep 3600
+    image: busybox:1.28
+    imagePullPolicy: IfNotPresent
+    name: red-container
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-fzfxs
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: controlplane
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-fzfxs
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:18:59Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:18:59Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:19:00Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:19:00Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2027-01-02T11:18:59Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - containerID: containerd://f3ffec10b72744e4955b79add8e7679b8a83a1f047df3966eb5ebba3fa3b3d9a
+    image: docker.io/library/busybox:1.28
+    imageID: docker.io/library/busybox@sha256:141c253bc4c3fd0a201d32dc1f493bcf3fff003b6df416dea4f41046e0f37d47
+    lastState: {}
+    name: red-container
+    ready: true
+    resources: {}
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2027-01-02T11:19:00Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        - 10
+        uid: 0
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-fzfxs
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 10.244.154.56
+  hostIPs:
+  - ip: 10.244.154.56
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.22.0.10
+  podIPs:
+  - ip: 10.22.0.10
+  qosClass: BestEffort
+  resources: {}    
+
+  command:
+- sh
+- -c
+- sleep 2
+
+
+controlplane ~ ➜  k describe pod orange | grep -i "^status:"
+Status:           Pending
+
+kubectl delete pod orange
+controlplane ~ ➜  k describe pod orange | grep -i "^status:"
+Status:           Pending
+
+controlplane ~ ➜  vi orange.yaml 
+
+controlplane ~ ➜  kubectl delete pod orange
+pod "orange" deleted from default namespace
+
+controlplane ~ ➜  kubectl create -f orange.yaml 
+pod/orange created
+
+controlplane ~ ➜  k get pods -owide
+NAME     READY   STATUS     RESTARTS   AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+blue     1/1     Running    0          31m     10.22.0.12   controlplane   <none>           <none>
+green    2/2     Running    0          31m     10.22.0.11   controlplane   <none>           <none>
+orange   1/1     Running    0          12s     10.22.0.16   controlplane   <none>           <none>
+purple   0/1     Init:1/2   0          24m     10.22.0.13   controlplane   <none>           <none>
+red      1/1     Running    0          6m18s   10.22.0.14   controlplane   <none>           <none>
+
+controlplane ~ ➜  k describe pod orange | grep -i "^status:"
+Status:           Running
+
