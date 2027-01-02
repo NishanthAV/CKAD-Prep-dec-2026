@@ -1,0 +1,223 @@
+1.How many Labels exist on node node01?
+controlplane ~ ➜  kubectl describe node node01
+Name:               node01
+Roles:              <none>
+Labels:             beta.kubernetes.io/arch=amd64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=amd64
+                    kubernetes.io/hostname=node01
+                    kubernetes.io/os=linux
+Annotations:        flannel.alpha.coreos.com/backend-data: {"VNI":1,"VtepMAC":"aa:8d:7c:6c:cb:7d"}
+                    flannel.alpha.coreos.com/backend-type: vxlan
+                    flannel.alpha.coreos.com/kube-subnet-manager: true
+                    flannel.alpha.coreos.com/public-ip: 10.244.213.63
+                    node.alpha.kubernetes.io/ttl: 0
+                    volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Sat, 02 Jan 2027 07:29:12 +0000
+Taints:             <none>
+Unschedulable:      false
+Lease:
+  HolderIdentity:  node01
+  AcquireTime:     <unset>
+  RenewTime:       Sat, 02 Jan 2027 08:02:01 +0000
+Conditions:
+  Type                 Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----                 ------  -----------------                 ------------------                ------                       -------
+  NetworkUnavailable   False   Sat, 02 Jan 2027 07:29:20 +0000   Sat, 02 Jan 2027 07:29:20 +0000   FlannelIsUp                  Flannel is running on this node
+  MemoryPressure       False   Sat, 02 Jan 2027 08:01:51 +0000   Sat, 02 Jan 2027 07:29:12 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Sat, 02 Jan 2027 08:01:51 +0000   Sat, 02 Jan 2027 07:29:12 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Sat, 02 Jan 2027 08:01:51 +0000   Sat, 02 Jan 2027 07:29:12 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Sat, 02 Jan 2027 08:01:51 +0000   Sat, 02 Jan 2027 07:29:18 +0000   KubeletReady                 kubelet is posting ready status
+Addresses:
+  InternalIP:  10.244.213.63
+  Hostname:    node01
+Capacity:
+  cpu:                16
+  ephemeral-storage:  468702478336
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             64932556Ki
+  pods:               110
+Allocatable:
+  cpu:                16
+  ephemeral-storage:  421832229804
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             64830156Ki
+  pods:               110
+System Info:
+  Machine ID:                 8857e26bcf0549a5b7055ed0c10221b6
+  System UUID:                b01dbc7c-56fb-11f0-8faf-fb97c219e97b
+  Boot ID:                    41605271-9a21-4317-8c96-3f165148b706
+  Kernel Version:             6.8.0-90-generic
+  OS Image:                   Ubuntu 22.04.5 LTS
+  Operating System:           linux
+  Architecture:               amd64
+  Container Runtime Version:  containerd://2.2.3
+  Kubelet Version:            v1.37.0
+PodCIDR:                      172.17.1.0/24
+PodCIDRs:                     172.17.1.0/24
+Non-terminated Pods:          (2 in total)
+  Namespace                   Name                     CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                     ------------  ----------  ---------------  -------------  ---
+  kube-flannel                kube-flannel-ds-wq52r    100m (0%)     0 (0%)      50Mi (0%)        0 (0%)         32m
+  kube-system                 kube-proxy-j5rtd         0 (0%)        0 (0%)      0 (0%)           0 (0%)         32m
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests   Limits
+  --------           --------   ------
+  cpu                100m (0%)  0 (0%)
+  memory             50Mi (0%)  0 (0%)
+  ephemeral-storage  0 (0%)     0 (0%)
+  hugepages-1Gi      0 (0%)     0 (0%)
+  hugepages-2Mi      0 (0%)     0 (0%)
+Events:
+  Type    Reason          Age   From             Message
+  ----    ------          ----  ----             -------
+  Normal  RegisteredNode  32m   node-controller  Node node01 event: Registered Node node01 in Controller
+  Normal  NodeReady       32m   kubelet          Node node01 status is now: NodeReady
+
+->5
+
+2.What is the value set to the label key beta.kubernetes.io/arch on node01?
+->amd64
+
+3.Apply a label color=blue to node node01
+kubectl label node node01 color=blue
+
+4.Create a new deployment named blue with the nginx image and 3 replicas.
+
+controlplane ~ ➜  kubectl create deployment blue --image=nginx --replicas=3
+deployment.apps/blue created
+
+5.Which nodes can the pods for the blue deployment be placed on?
+Make sure to check taints on both nodes (if any) !
+
+controlplane ~ ➜  kubectl describe node controlplane | grep -i taints
+Taints:             <none>
+
+6.Which nodes can the pods for the blue deployment be placed on?
+Make sure to check taints on both nodes (if any) !
+-> ControlPlane and node01
+
+7.Set Node Affinity to the blue deployment to place the pods on node01 only.
+Ensure that node01 has the label color=blue.
+Requirements:
+Use requiredDuringSchedulingIgnoredDuringExecution node affinity
+Key: color
+Value: blue
+If the label is not already set, apply it to node01 before updating the deployment.
+
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: blue
+  template:
+    metadata:
+      labels:
+        app: blue
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: color
+                operator: In
+                values:
+                - blue
+      containers:
+      - image: nginx
+        name: nginx
+
+kubectl patch deployment blue -p '{"spec":{"template":{"spec":{"affinity":{"nodeAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"color","operator":"In","values":["blue"]}]}]}}}}}}}'
+
+kubectl rollout status deployment blue
+kubectl get pods -o wide
+
+controlplane ~ ➜  kubectl rollout status deployment blue
+deployment "blue" successfully rolled out
+
+controlplane ~ ➜  kubectl get pods -o wide
+NAME                    READY   STATUS    RESTARTS   AGE   IP           NODE     NOMINATED NODE   READINESS GATES
+blue-5fcfd58ff8-7lzkw   1/1     Running   0          80s   172.17.1.4   node01   <none>           <none>
+blue-5fcfd58ff8-bn9v4   1/1     Running   0          78s   172.17.1.6   node01   <none>           <none>
+blue-5fcfd58ff8-sgf7f   1/1     Running   0          79s   172.17.1.5   node01   <none>           <none>
+
+8.Which nodes are the pods placed on now?
+->node01
+
+9.Create a new deployment named red with the nginx image and 2 replicas, and ensure it gets placed on the controlplane node only.
+Use node affinity (requiredDuringSchedulingIgnoredDuringExecution) with the Exists operator on the label key node-role.kubernetes.io/control-plane, which is already set on the controlplane node. The controlplane node has no taints in this lab, so no toleration is needed.
+Name: red
+Replicas: 2
+Image: nginx
+NodeAffinity: requiredDuringSchedulingIgnoredDuringExecution
+Key: node-role.kubernetes.io/control-plane
+Use the right operator
+
+kubectl create deployment red --image=nginx --replicas=2 --dry-run=client -o yaml > reddeploy.yaml
+
+controlplane ~ ➜  ls
+reddeploy.yaml  sample.yaml
+
+controlplane ~ ➜  cat reddeploy.yaml 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: red
+  name: red
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: red
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: red
+    spec:
+      containers:
+      - image: nginx
+        name: nginx
+        resources: {}
+status: {}
+
+controlplane ~ ➜  vi reddeploy.yaml 
+
+controlplane ~ ➜  cat reddeploy.yaml 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: red
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      run: nginx
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        run: nginx
+    spec:
+      containers:
+      - image: nginx
+        imagePullPolicy: Always
+        name: nginx
+        resources: {}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: Exists  
+status: {}
+
+controlplane ~ ➜   kubectl create -f reddeploy.yaml
+deployment.apps/red created
+
