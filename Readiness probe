@@ -1,0 +1,172 @@
+1.A test script is provided that sends multiple requests to access the web application.
+Execute the script at /root/curl-test.sh. Run the command './curl-test.sh'
+controlplane ~ ➜  ls
+crash-app.sh  curl-test.sh  freeze-app.sh
+
+controlplane ~ ➜  './curl-test.sh'
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:19 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+11:56:20 Message from simple-webapp-1 : I am ready! OK
+
+
+2.Update the newly created pod 'simple-webapp-2' with a readinessProbe using the given spec
+
+when adding the port, be sure to add it as a number
+
+
+Set the probe port as the number 8080, not a named port.
+The rest of the spec is given on the below. Do not modify any other properties of the pod.
+
+Use the YAML file and edit the file - for example, simple-webapp-2.yaml:
+
+kubectl get pods simple-webapp-2 -o yaml > simple-webapp-2.yaml
+The readiness probe should be updated like so:
+
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2021-08-01T04:55:35Z"
+  labels:
+    name: simple-webapp
+  name: simple-webapp-2
+  namespace: default
+spec:
+  containers:
+  - env:
+    - name: APP_START_DELAY
+      value: "80"
+    image: kodekloud/webapp-delayed-start
+    imagePullPolicy: Always
+    name: simple-webapp
+    ports:
+    - containerPort: 8080
+      protocol: TCP
+    readinessProbe:
+      httpGet:
+        path: /ready
+        port: 8080
+To recreate the pod, run the command:
+
+kubectl replace -f simple-webapp-2.yaml --force
+
+
+controlplane ~ ➜  kubectl replace -f simple-webapp2.yaml --force
+pod "simple-webapp-2" deleted from default namespace
+pod/simple-webapp-2 replaced
+
+3.Update both the pods with a livenessProbe using the given spec
+
+Delete and recreate the PODs.
+
+
+Do not forget to also add the readinessProbe on simple-webapp-1 (just like simple-webapp-2) to ensure both pods behave consistently.
+Use the numeric port 8080 in the probe, not a named port.
+Delete and recreate the pods after updating the YAML.
+
+Below are the updated configurations for both simple-webapp-1 and simple-webapp-2. You are required to configure both readinessProbe and livenessProbe correctly.
+
+simple-webapp-1.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    name: simple-webapp
+  name: simple-webapp-1
+  namespace: default
+spec:
+  containers:
+  - env:
+    - name: APP_START_DELAY
+      value: "80"
+    image: kodekloud/webapp-delayed-start
+    imagePullPolicy: Always
+    name: simple-webapp
+    ports:
+    - containerPort: 8080
+      protocol: TCP
+    readinessProbe:
+      httpGet:
+        path: /ready
+        port: 8080
+    livenessProbe:
+      httpGet:
+        path: /live
+        port: 8080
+      periodSeconds: 1
+      initialDelaySeconds: 80
+To apply the changes and recreate the pod:
+
+kubectl replace -f simple-webapp-1.yaml --force
+simple-webapp-2.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    name: simple-webapp
+  name: simple-webapp-2
+  namespace: default
+spec:
+  containers:
+  - env:
+    - name: APP_START_DELAY
+      value: "80"
+    image: kodekloud/webapp-delayed-start
+    imagePullPolicy: Always
+    name: simple-webapp
+    ports:
+    - containerPort: 8080
+      protocol: TCP
+    readinessProbe:
+      httpGet:
+        path: /ready
+        port: 8080
+    livenessProbe:
+      httpGet:
+        path: /live
+        port: 8080
+      periodSeconds: 1
+      initialDelaySeconds: 80
+To apply the changes and recreate the pod:
+
+kubectl replace -f simple-webapp-2.yaml --force
+Notes
+The initialDelaySeconds is intentionally set to 80 seconds to demonstrate that liveness probes do not act immediately. Failures may occur during this delay period after a pod freeze.
+Use kubectl get pods -w to observe pod restart behavior live in the termina
+
+4.
