@@ -1,0 +1,163 @@
+1.A user - USER5 - has expressed concerns accessing the application. Identify the cause of the issue.
+
+Inspect the logs of the webapp-1 POD
+
+controlplane ~ ✦ ✖ kubectl logs -f webapp-1 | grep -i USER5
+[2027-01-02 12:20:56,936] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:01,941] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:06,946] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:11,951] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:16,956] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:21,961] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:26,966] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:31,971] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:36,976] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:41,982] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:46,987] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:51,991] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:21:56,997] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:02,001] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:07,006] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:12,011] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:17,017] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:22,021] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:27,027] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:32,031] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:37,036] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:42,041] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:47,046] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:22:52,051] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+
+2.A user is reporting issues while trying to purchase an item. Identify the user and the cause of the issue.
+Inspect the logs of the web application running in the webapp-2 pod.
+webapp-2 has two containers, and kubectl logs shows one container at a time. Without -c, it shows the pod's default container (set here with the kubectl.kubernetes.io/default-container annotation) and does not say which container that is; use -c <container-name> to choose the container.
+
+controlplane ~ ✦ ➜  kubectl logs webapp-2 -c simple-webapp
+[2027-01-02 12:23:19,891] INFO in event-simulator: USER2 is viewing page1
+[2027-01-02 12:23:20,892] INFO in event-simulator: USER2 is viewing page3
+[2027-01-02 12:23:21,893] INFO in event-simulator: USER1 is viewing page1
+[2027-01-02 12:23:22,894] INFO in event-simulator: USER2 is viewing page1
+[2027-01-02 12:23:23,895] INFO in event-simulator: USER1 logged out
+[2027-01-02 12:23:24,896] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:24,897] INFO in event-simulator: USER4 is viewing page2
+[2027-01-02 12:23:25,898] INFO in event-simulator: USER2 is viewing page1
+[2027-01-02 12:23:26,899] INFO in event-simulator: USER3 is viewing page3
+[2027-01-02 12:23:27,900] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2027-01-02 12:23:27,900] INFO in event-simulator: USER4 logged in
+[2027-01-02 12:23:28,901] INFO in event-simulator: USER3 is viewing page2
+[2027-01-02 12:23:29,902] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:29,902] INFO in event-simulator: USER2 is viewing page2
+[2027-01-02 12:23:30,903] INFO in event-simulator: USER3 logged out
+[2027-01-02 12:23:31,904] INFO in event-simulator: USER2 logged in
+[2027-01-02 12:23:32,905] INFO in event-simulator: USER4 is viewing page3
+[2027-01-02 12:23:33,906] INFO in event-simulator: USER3 is viewing page2
+[2027-01-02 12:23:34,907] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:34,908] INFO in event-simulator: USER2 logged out
+[2027-01-02 12:23:35,908] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2027-01-02 12:23:35,909] INFO in event-simulator: USER2 is viewing page1
+[2027-01-02 12:23:36,909] INFO in event-simulator: USER2 is viewing page3
+[2027-01-02 12:23:37,910] INFO in event-simulator: USER1 is viewing page3
+[2027-01-02 12:23:38,911] INFO in event-simulator: USER2 is viewing page2
+[2027-01-02 12:23:39,912] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:39,913] INFO in event-simulator: USER2 is viewing page1
+[2027-01-02 12:23:40,913] INFO in event-simulator: USER1 logged out
+[2027-01-02 12:23:41,914] INFO in event-simulator: USER2 is viewing page2
+[2027-01-02 12:23:42,915] INFO in event-simulator: USER4 is viewing page1
+[2027-01-02 12:23:43,916] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2027-01-02 12:23:43,917] INFO in event-simulator: USER3 is viewing page1
+[2027-01-02 12:23:44,918] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:44,918] INFO in event-simulator: USER2 is viewing page2
+[2027-01-02 12:23:45,919] INFO in event-simulator: USER2 logged out
+[2027-01-02 12:23:46,919] INFO in event-simulator: USER3 logged in
+[2027-01-02 12:23:47,920] INFO in event-simulator: USER2 logged in
+[2027-01-02 12:23:48,921] INFO in event-simulator: USER4 logged out
+[2027-01-02 12:23:49,922] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:49,923] INFO in event-simulator: USER2 logged out
+[2027-01-02 12:23:50,923] INFO in event-simulator: USER1 is viewing page2
+[2027-01-02 12:23:51,925] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2027-01-02 12:23:51,925] INFO in event-simulator: USER3 is viewing page1
+[2027-01-02 12:23:52,925] INFO in event-simulator: USER2 is viewing page3
+[2027-01-02 12:23:53,926] INFO in event-simulator: USER1 logged out
+[2027-01-02 12:23:54,927] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:54,928] INFO in event-simulator: USER1 is viewing page1
+[2027-01-02 12:23:55,928] INFO in event-simulator: USER4 is viewing page3
+[2027-01-02 12:23:56,929] INFO in event-simulator: USER2 is viewing page1
+[2027-01-02 12:23:57,930] INFO in event-simulator: USER1 logged in
+[2027-01-02 12:23:58,931] INFO in event-simulator: USER3 is viewing page3
+[2027-01-02 12:23:59,932] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:23:59,933] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2027-01-02 12:23:59,933] INFO in event-simulator: USER2 logged out
+[2027-01-02 12:24:00,933] INFO in event-simulator: USER2 logged out
+[2027-01-02 12:24:01,934] INFO in event-simulator: USER1 logged in
+[2027-01-02 12:24:02,935] INFO in event-simulator: USER1 is viewing page2
+[2027-01-02 12:24:03,936] INFO in event-simulator: USER1 is viewing page1
+[2027-01-02 12:24:04,938] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:24:04,938] INFO in event-simulator: USER3 logged in
+[2027-01-02 12:24:05,939] INFO in event-simulator: USER2 is viewing page2
+[2027-01-02 12:24:06,939] INFO in event-simulator: USER1 is viewing page2
+[2027-01-02 12:24:07,940] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2027-01-02 12:24:07,941] INFO in event-simulator: USER3 logged in
+[2027-01-02 12:24:08,941] INFO in event-simulator: USER2 is viewing page2
+[2027-01-02 12:24:09,942] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:24:09,943] INFO in event-simulator: USER1 is viewing page2
+[2027-01-02 12:24:10,943] INFO in event-simulator: USER4 is viewing page3
+[2027-01-02 12:24:11,944] INFO in event-simulator: USER4 logged in
+[2027-01-02 12:24:12,945] INFO in event-simulator: USER4 is viewing page2
+[2027-01-02 12:24:13,946] INFO in event-simulator: USER1 is viewing page2
+[2027-01-02 12:24:14,947] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:24:14,948] INFO in event-simulator: USER3 is viewing page1
+[2027-01-02 12:24:15,948] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2027-01-02 12:24:15,949] INFO in event-simulator: USER4 is viewing page3
+[2027-01-02 12:24:16,949] INFO in event-simulator: USER3 is viewing page3
+[2027-01-02 12:24:17,950] INFO in event-simulator: USER1 logged out
+[2027-01-02 12:24:18,951] INFO in event-simulator: USER2 logged in
+[2027-01-02 12:24:19,952] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2027-01-02 12:24:19,953] INFO in event-simulator: USER2 logged out
+[2027-01-02 12:24:20,953] INFO in event-simulator: USER3 logged in
+
+ USER30 Order failed as the item is OUT OF STOCK.
+
+
+ kubectl top node
+ kubectl top pod
+
+ 3.Deploy the Metrics Server in your Kubernetes cluster by applying the latest release components.yaml manifest using the following command:
+
+
+Run kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+
+The kubelets in this lab already have signed serving certificates, so the --kubelet-insecure-tls flag shown in some videos is not needed.
+
+controlplane ~ ➜  kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+serviceaccount/metrics-server created
+clusterrole.rbac.authorization.k8s.io/system:aggregated-metrics-reader created
+clusterrole.rbac.authorization.k8s.io/system:metrics-server created
+rolebinding.rbac.authorization.k8s.io/metrics-server-auth-reader created
+clusterrolebinding.rbac.authorization.k8s.io/metrics-server:system:auth-delegator created
+clusterrolebinding.rbac.authorization.k8s.io/system:metrics-server created
+service/metrics-server created
+deployment.apps/metrics-server created
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io created
+
+4.Identify the node that consumes the most CPU(cores).
+
+controlplane ~ ➜  kubectl top node
+NAME           CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+controlplane   275m         1%       942Mi           1%          
+node01         24m          0%       165Mi           0%          
+
+Controlplane
+
+5.Identify the POD that consumes the most Memory(bytes) in default namespace.
+
+Wait until kubectl top pod shows values for all three pods.
+
+controlplane ~ ➜  kubectl top pod
+NAME       CPU(cores)   MEMORY(bytes)   
+elephant   101m         30Mi            
+lion       1m           16Mi            
+->rabbit     101m         250Mi    
+
+
+6.Identify the POD that consumes the least CPU(cores) in default namespace.
+Lion
