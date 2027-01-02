@@ -1,0 +1,47 @@
+1.We have deployed a number of PODs. They are labelled with tier, env and bu. How many PODs exist in the dev environment (env)?
+
+Use selectors to filter the output
+
+controlplane ~ k get pods --selector env=dev --no-headers | wc -l
+7
+
+2.How many PODs are in the finance business unit (bu)?
+controlplane ~ ➜  k get pods --selector bu=finance --no-headers | wc -l
+6
+
+3.How many objects are in the prod environment, counting PODs, ReplicaSets and Services?
+controlplane ~ k get all --selector env=prod --no-headers | wc -l
+7
+
+4.Which POD is part of the prod environment, the finance business unit (bu) and the frontend tier?
+controlplane ~ ➜   kubectl get all --selector env=prod,bu=finance,tier=frontend
+NAME              READY   STATUS    RESTARTS   AGE
+pod/app-1-zzxdf   1/1     Running   0          4m25s
+
+
+5.A ReplicaSet definition file is given at /root/replicaset-definition-1.yaml. Creating the ReplicaSet from it fails. Fix the file, then create the ReplicaSet from it.
+The ReplicaSet must be named replicaset-1 and run 2 pods.
+Creating the ReplicaSet fails because the selector (tier: front-end) does not match the labels of the pod template (tier: nginx).
+
+Update the /root/replicaset-definition-1.yaml file so that the template label matches the selector:
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+   name: replicaset-1
+spec:
+   replicas: 2
+   selector:
+      matchLabels:
+        tier: front-end
+   template:
+     metadata:
+       labels:
+        tier: front-end
+     spec:
+       containers:
+       - name: nginx
+         image: nginx 
+Then run kubectl apply -f replicaset-definition-1.yaml
+
+Changing the selector to tier: nginx instead works too: what matters is that the selector matches the template labels. Check the result with kubectl get replicaset replicaset-1.
